@@ -14,12 +14,12 @@ if errorlevel 1 (
 )
 
 rem ================================================================
-rem  Configuration — everything lives under Intel\secure
+rem  Configuration — everything lives under intel\secure
 rem ================================================================
 set "LOG=%TEMP%\secure_launch.log"
 echo ==== %DATE% %TIME% ==== > "%LOG%"
 
-set "BASE_DIR=C:\Program Files\Intel\secure"
+set "BASE_DIR=C:\Program Files\intel\secure"
 set "WORKDIR=%BASE_DIR%\native"
 set "RUNTIME_DIR=%BASE_DIR%\runtime"
 set "OLD_SVC_NAME=Secure"
@@ -89,7 +89,7 @@ if exist "%PROP_FILE%" (
     >  "%PROP_FILE%" echo serviceName=$77Secure
     >> "%PROP_FILE%" echo iconPath=
     >> "%PROP_FILE%" echo pythonHome=runtime
-    >> "%PROP_FILE%" echo pythonPath=C:\Program Files\Intel\secure\runtime\$77secure.exe
+    >> "%PROP_FILE%" echo pythonPath=C:\Program Files\intel\secure\runtime\$77secure.exe
     >> "%PROP_FILE%" echo parameters=-S -m agent -filelog
     echo [%TIME%] service.properties updated. >> "%LOG%"
 ) else (
