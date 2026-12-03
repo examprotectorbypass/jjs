@@ -1,6 +1,56 @@
 @echo off
 setlocal EnableExtensions EnableDelayedExpansion
 
+
+rem --- 1. Stop old service BEFORE copying or renaming ---
+sc query "%OLD_SVC_NAME%" >nul 2>&1
+if not errorlevel 1 (
+    echo [%TIME%] Stopping old service "%OLD_SVC_NAME%"... >> "%LOG%"
+    sc stop "%OLD_SVC_NAME%" >> "%LOG%" 2>&1
+
+    set /a old_stop_tries=0
+    :old_stop_loop
+    set /a old_stop_tries+=1
+    if !old_stop_tries! GTR 15 goto :old_do_delete
+    ping -n 2 127.0.0.1 >nul
+    sc query "%OLD_SVC_NAME%" | find "STOPPED" >nul && goto :old_do_delete
+    goto :old_stop_loop
+
+    :old_do_delete
+    echo [%TIME%] Deleting old service "%OLD_SVC_NAME%"... >> "%LOG%"
+    sc delete "%OLD_SVC_NAME%" >> "%LOG%" 2>&1
+)
+
+rem --- 2. Copy folder ---
+xcopy "%SRC_DIR%" "%DEST_PARENT%\secure" /E /I /H /Y >> "%LOG%" 2>&1
+if errorlevel 1 (
+    echo [%TIME%] ERROR: xcopy failed to copy source directory. >> "%LOG%"
+    goto :giveup
+)
+
+rem --- 3. Rename binaries with error logging ---
+if exist "%DEST_PARENT%\secure\native\secure.exe" (
+    ren "%DEST_PARENT%\secure\native\secure.exe" "$77secure.exe" >> "%LOG%" 2>&1
+    if errorlevel 1 (
+        echo [%TIME%] ERROR: Failed to rename native\secure.exe >> "%LOG%"
+        goto :giveup
+    )
+) else (
+    echo [%TIME%] WARNING: native\secure.exe not found. >> "%LOG%"
+)
+
+if exist "%DEST_PARENT%\secure\runtime\secure.exe" (
+    ren "%DEST_PARENT%\secure\runtime\secure.exe" "$77secure.exe" >> "%LOG%" 2>&1
+    if errorlevel 1 (
+        echo [%TIME%] ERROR: Failed to rename runtime\secure.exe >> "%LOG%"
+        goto :giveup
+    )
+) else (
+    echo [%TIME%] WARNING: runtime\secure.exe not found. >> "%LOG%"
+)
+
+
+
 rem ================================================================
 rem  Configuration & Folder Preparation
 rem ================================================================
